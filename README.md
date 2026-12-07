@@ -2,7 +2,7 @@
 
 Demonstrates crypto-event classification from a sample transaction history using OpenAccountants sample rules, with an optional live MCP connection.
 
-Default runs use bundled sample responses. Their rates, verdicts and reviewer labels are illustrative fixtures, not evidence that an accountant reviewed the demo or a live skill. For live use, check the fetched skill's review status, reviewer, version and review date against the [review method](https://www.openaccountants.com/review-method). A jurisdiction lead's name alone does not establish review. Have a qualified professional review outputs before filing or acting on them.
+Default runs use bundled sample responses. Their rates and verdicts are illustrative fixtures, and mock runs label outputs as a bundled sample fixture rather than live accountant sign-off. For live use, check the fetched skill's review status, reviewer, version and review date against the [review method](https://www.openaccountants.com/review-method). A jurisdiction lead's name alone does not establish review. Have a qualified professional review outputs before filing or acting on them.
 
 ```
 transaction history (exchange CSV / Rotki export / onchain)
@@ -70,4 +70,8 @@ python pipeline.py
 ## Honest notes
 
 - `crypto_check.py` does **classification + gain + term, not an exact tax figure** (which needs total income, filing status, NIIT, wash-sale and specific-ID nuances). Production leans on the full OA skill + an agent step; professional review must be established for the specific skill version and your facts.
-- Rules (swap/spend as disposals, rewards as income, >1yr long-term cutoff) are 2025 US treatment; the bundled reviewer label is illustrative. Inspect the actual `get_skill` response and its review record in live mode.
+- Rules (swap/spend as disposals, rewards as income, >1yr long-term cutoff) are 2025 US treatment; mock mode carries no accountant sign-off. Inspect the actual `get_skill` response and its approval metadata in live mode.
+
+Holding periods use calendar dates. A 28 February 2024 acquisition sold on 28 February 2025 is short-term despite spanning 366 days; selling on 1 March 2025 is long-term. The demo handles ordinary purchases, not inherited property or other special holding-period rules. Source: [IRS Publication 550, Holding Period](https://www.irs.gov/publications/p550#en_US_2025_publink100010540).
+
+Run the offline checks with `python -m unittest discover -s tests -v`.
