@@ -16,13 +16,27 @@ from __future__ import annotations
 from datetime import date
 
 
+def _is_long_term(acquired: date, sold: date) -> bool:
+    """More than one year: the holding period starts the day after acquisition
+    (Publication 550), so a purchase on the last day of a month starts on the 1st
+    of the next month (Rev. Rul. 66-7, applied in Caspe v. United States,
+    694 F.2d 1116 (8th Cir. 1982)). Sold on or after that start date one year
+    later is long-term; when it is 29 February in a non-leap year, 1 March."""
+    start = date.fromordinal(acquired.toordinal() + 1)
+    try:
+        threshold = start.replace(year=start.year + 1)
+    except ValueError:
+        threshold = date(start.year + 1, 3, 1)
+    return sold >= threshold
+
+
 def _holding_period(a: str, b: str) -> tuple[int, bool] | None:
     try:
         acquired, disposed = date.fromisoformat(a), date.fromisoformat(b)
         if disposed < acquired:
             return None
         # Publication 550: compare calendar dates, not a fixed number of days.
-        long_term = (disposed.year, disposed.month, disposed.day) > (acquired.year + 1, acquired.month, acquired.day)
+        long_term = _is_long_term(acquired, disposed)
         return (disposed - acquired).days, long_term
     except (TypeError, ValueError):
         return None
